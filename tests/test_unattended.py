@@ -268,6 +268,28 @@ def test_a_spoken_goodbye_ends_it_without_asking_claude(said):
     assert brain.asked == [], "a shutdown request went to Claude"
 
 
+@pytest.mark.parametrize(
+    "said", ["Goodbye Vesper.", "Good night, Vasper.", "Goodnight Vasper", "Vasper, goodbye."]
+)
+def test_a_goodbye_said_out_loud_ends_it(said):
+    """The test above types the words. Spoken, they go through the wake gate
+    first, and the gate keeps only what follows the name, which for "Goodbye
+    Vesper" is nothing: he answered "Yes?" and kept running. "Vasper", the
+    name he goes by now, was not in the farewell phrases at all.
+
+    Mutation that fails this: drop the farewell check in `_on_utterance`.
+    """
+    brain = FakeBrain(["should never be asked"])
+    conversation, speaker, _ = _conversation(brain=brain, transcripts=[said])
+    conversation._running.set()
+
+    conversation._on_utterance(np.zeros(16000, dtype=np.float32))
+    speaker.close()
+
+    assert not conversation.running, f"{said!r} did not end it"
+    assert brain.asked == [], "a shutdown request went to Claude"
+
+
 def test_go_to_sleep_puts_him_to_sleep_rather_than_ending_him():
     """It used to be a way of saying "shut down", which was reasonable when
     there was no such thing as being asleep. Now that he spends most of his
