@@ -114,8 +114,8 @@ _UNDO_PHRASES = (
 # stopping it means Task Manager, which skips the exit path entirely and leaves
 # the claude child running.
 _SHUTDOWN_PHRASES = (
-    "shut down", "shutdown", "shut yourself down", "goodbye vesper",
-    "goodnight vesper", "good night vesper", "stop listening", "turn yourself off",
+    "shut down", "shutdown", "shut yourself down", "goodbye",
+    "goodnight", "good night", "stop listening", "turn yourself off",
     "exit", "quit",
 )
 
@@ -990,6 +990,11 @@ class Conversation:
             # lapses rather than waiting for a yes that now means something
             # else.
             self._lapse_consent()
+
+        # "Goodbye Vasper" puts the name last, and the gate keeps only what
+        # follows it, which here is nothing.
+        if named and not text and _matches(transcript.text, _SHUTDOWN_PHRASES):
+            text = transcript.text.strip()
 
         if self._handle_local(text, named=named):
             return
